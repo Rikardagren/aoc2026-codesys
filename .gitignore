@@ -1,0 +1,16 @@
+# Advent of Code puzzle inputs and examples must not be published
+*.txt
+inputs/
+
+# CODESYS project files live in the separate repo aoc2026-codesys-project
+*.project
+*.project.bak
+*.opt
+*.~u
+*.compileinfo
+*.precompilecache
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.vscode/

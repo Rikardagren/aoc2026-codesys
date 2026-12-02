@@ -17,7 +17,7 @@ The complete CODESYS project, versioned with CODESYS Git, is in
 | Day | Title | Part 1 | Part 2 | Runtime (CC100) | Approach |
 |----:|-------|:------:|:------:|----------------:|----------|
 | 1 | Dusty Shed | ⭐ | ⭐ | 9 ms | Sort + count runs, keep top/bottom three |
-| 2 | Fulminating Farmland | ⭐ | ⭐ | – | Modular distance on a 6-colour cycle; part 2 greedy with colour counts |
+| 2 | Fulminating Farmland | ⭐ | ⭐ | 1 ms | Modular distance on a 6-colour cycle; part 2 greedy with colour counts |
 
 ## Structure
 

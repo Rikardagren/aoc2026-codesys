@@ -7,6 +7,7 @@ VAR
     // Control
     iDay : INT := 1;
     xExample : BOOL := TRUE;
+    iExample : INT := 1;        // 1 = dayNN_example.txt, N > 1 = dayNN_exampleN.txt
     xRun : BOOL;
 
     // Results
@@ -31,6 +32,7 @@ VAR
 
     // Solvers
     fbDay01 : FB_Day01;
+    fbDay02 : FB_Day02;
 END_VAR
 VAR CONSTANT
     STATE_IDLE : INT := 0;
@@ -59,6 +61,7 @@ CASE iState OF
 
         CASE iDay OF
             1: pSolver := ADR(fbDay01);
+            2: pSolver := ADR(fbDay02);
         ELSE
             pSolver := 0;
         END_CASE
@@ -72,6 +75,9 @@ CASE iState OF
         sFileName := CONCAT(sFileName, WagoAppString.PaddLeft(INT_TO_STRING(iDay), 2, 16#30));
         IF xExample THEN
             sFileName := CONCAT(sFileName, '_example');
+            IF iExample > 1 THEN
+                sFileName := CONCAT(sFileName, INT_TO_STRING(iExample));
+            END_IF
         END_IF
         sFileName := CONCAT(sFileName, '.txt');
 
@@ -106,7 +112,7 @@ CASE iState OF
         END_IF
 
         IF xExample THEN
-            pSolver^.ExampleAnswers(lExpected1 => lExpected1, lExpected2 => lExpected2);
+            pSolver^.ExampleAnswers(iExample := iExample, lExpected1 => lExpected1, lExpected2 => lExpected2);
             xExampleOk1 := lExpected1 >= 0 AND lPart1 = lExpected1;
             xExampleOk2 := lExpected2 >= 0 AND lPart2 = lExpected2;
         END_IF

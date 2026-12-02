@@ -12,8 +12,12 @@ VAR_OUTPUT
     sError : STRING(255);
 END_VAR
 
-// Expected answers for the example input. -1 = unknown.
+// Expected answers for example number iExample. -1 = unknown / not applicable.
+// Example 1 is read from dayNN_example.txt, example N > 1 from dayNN_exampleN.txt.
 METHOD ExampleAnswers
+VAR_INPUT
+    iExample : INT;
+END_VAR
 VAR_OUTPUT
     lExpected1 : LINT;
     lExpected2 : LINT;

@@ -14,12 +14,19 @@ VAR CONSTANT
 END_VAR
 
 METHOD ExampleAnswers
+VAR_INPUT
+    iExample : INT;
+END_VAR
 VAR_OUTPUT
     lExpected1 : LINT;
     lExpected2 : LINT;
 END_VAR
-lExpected1 := 186276;
-lExpected2 := 193050;
+lExpected1 := -1;
+lExpected2 := -1;
+IF iExample = 1 THEN
+    lExpected1 := 186276;
+    lExpected2 := 193050;
+END_IF
 END_METHOD
 
 METHOD Parse : BOOL

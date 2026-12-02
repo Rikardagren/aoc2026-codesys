@@ -17,6 +17,7 @@ The complete CODESYS project, versioned with CODESYS Git, is in
 | Day | Title | Part 1 | Part 2 | Runtime (CC100) | Approach |
 |----:|-------|:------:|:------:|----------------:|----------|
 | 1 | Dusty Shed | ⭐ | ⭐ | 9 ms | Sort + count runs, keep top/bottom three |
+| 2 | Fulminating Farmland | ⭐ | ⭐ | – | Modular distance on a 6-colour cycle; part 2 greedy with colour counts |
 
 ## Structure
 
@@ -31,7 +32,8 @@ src/
 │  ├─ FUN_SortLint.st         Non-recursive heapsort for LINT arrays
 │  └─ FUN_SortLintSiftDown.st
 └─ Days/
-   └─ Day01/FB_Day01.st
+   ├─ Day01/FB_Day01.st
+   └─ Day02/FB_Day02.st
 ```
 
 Each day is a function block extending `FB_SolverBase` with three methods:
@@ -40,12 +42,12 @@ Each day is a function block extending `FB_SolverBase` with three methods:
 - `SolvePart1()` is left untouched once part 1 is accepted,
 - `SolvePart2()` is added when part 2 unlocks.
 
-`ExampleAnswers()` holds the expected results for the puzzle example, so the runner can verify a solution against the example before running the real input.
+`ExampleAnswers(iExample)` holds the expected results for every example in the puzzle text, so the runner can verify a solution against all of them before running the real input. No answers are computed outside the PLC.
 
 ## Running it
 
-1. Upload `dayNN.txt` (your input) and `dayNN_example.txt` to `PlcLogic/aoc/` on the controller.
-2. In online mode, set `PRG_Runner.iDay` and `PRG_Runner.xExample`, then write `PRG_Runner.xRun := TRUE`.
+1. Upload `dayNN.txt` (your input) and the examples (`dayNN_example.txt`, `dayNN_example2.txt`, ...) to `PlcLogic/aoc/` on the controller.
+2. In online mode, set `PRG_Runner.iDay`, `PRG_Runner.xExample` and `PRG_Runner.iExample`, then write `PRG_Runner.xRun := TRUE`.
 3. Read `lPart1`, `lPart2`, `tElapsed`, `xExampleOk1`/`xExampleOk2` and `sStatus`.
 
 `PRG_Runner` runs in its own task (cyclic 100 ms, low priority, **watchdog disabled**), so a slow solution can't trip the watchdog or disturb the main task.

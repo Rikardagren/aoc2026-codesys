@@ -16,8 +16,11 @@ The complete CODESYS project, versioned with CODESYS Git, is in
 
 | Day | Title | Part 1 | Part 2 | Runtime (CC100) | Approach |
 |----:|-------|:------:|:------:|----------------:|----------|
-| 1 | Dusty Shed | ⭐ | ⭐ | 9 ms | Sort + count runs, keep top/bottom three |
-| 2 | Fulminating Farmland | ⭐ | ⭐ | 1 ms | Modular distance on a 6-colour cycle; part 2 greedy with colour counts |
+| 1 | Dusty Shed | ⭐ | ⭐ | 9 ms¹ | Sort + count runs, keep top/bottom three |
+| 2 | Fulminating Farmland | ⭐ | ⭐ | 0.82 ms | Modular distance on a 6-colour cycle; part 2 greedy with colour counts. **Also solved in ladder**, see below |
+
+Runtime is the pure computation time of the solver (`lrCpuMs`).
+¹ Measured before `lrCpuMs` existed: wall-clock time with 1 ms resolution.
 
 ## Structure
 
@@ -33,7 +36,11 @@ src/
 │  └─ FUN_SortLintSiftDown.st
 └─ Days/
    ├─ Day01/FB_Day01.st
-   └─ Day02/FB_Day02.st
+   └─ Day02/
+      ├─ FB_Day02.st
+      └─ FB_Day02_LD.xml      Ladder version (PLCopenXML, import into CODESYS)
+tools/
+└─ ladder/                    Python generator for the ladder PLCopenXML
 ```
 
 Each day is a function block extending `FB_SolverBase` with three methods:
@@ -53,6 +60,44 @@ Each day is a function block extending `FB_SolverBase` with three methods:
 `PRG_Runner` runs in its own task (cyclic 100 ms, low priority, **watchdog disabled**), so a slow solution can't trip the watchdog or disturb the main task.
 
 Puzzle inputs and puzzle texts are **not** included, as requested by the Advent of Code author.
+
+## Ladder (LD) edition
+
+Some days are also solved in **genuine ladder logic**: no jumps, no loops, no ST. Ladder has no loops, so the
+function block does **one step per PLC cycle**, the way a PLC is meant to work, and keeps its state between cycles.
+
+**Day 2 in ladder** (`FB_Day02_LD`, 28 networks):
+
+| Networks | Phase | What happens each PLC cycle |
+|---|---|---|
+| 1 | Start | `xStart` clears everything through a chain of `MOVE` boxes; set coils enter the scan phase |
+| 2–13 | Scan + part 1 | One character per cycle: six `EQ` networks map the letter to a colour, `ADD` → `SUB` → `MOD` gives the distance (0 becomes 6), accumulate, count colours for part 2 |
+| 14–28 | Part 2 | One instruction per cycle: six candidate colours in order of distance, six `GT` networks check availability, then a classic **interlock chain** of negated contacts picks the best one |
+
+Measured on the CC100 with the real input, `SolverTask` at 1 ms:
+
+| | ST | Ladder |
+|---|---|---|
+| Model | everything in one call | one character / instruction per PLC cycle |
+| Wall-clock time | 1 ms | 1.85 s (1 821 PLC cycles) |
+| **Computation time** | **0.82 ms** | **17.2 ms** (about 9.4 µs per cycle) |
+| Size | 3 methods | 28 networks |
+
+The wall-clock time is almost entirely waiting for the next cycle. In pure computation, ladder is about 20 times
+slower than ST: every cycle evaluates all 28 networks (also those of the inactive phase), all six `EQ` boxes test
+every character where ST uses one `CASE`, and all six part-2 candidates are recomputed every cycle where ST stops
+at the first available one.
+
+Both versions give the same, accepted answers and pass the same eight puzzle examples.
+
+**How it's made.** The CODESYS MCP server can't edit ladder (yet), so the networks are written as
+[PLCopenXML](https://www.plcopen.org/) by a small Python generator in `tools/ladder/` and imported with
+*Project → Import PLCopenXML* (select *Application* as the target). The XML dialect was calibrated against a
+ladder sample exported from CODESYS V3.5 SP22: element positions can all be zero, CODESYS lays out the rungs itself.
+
+**Running it.** Set `PRG_Runner.xLadder := TRUE` and run as usual. `udiLadderCycles` shows how many PLC cycles
+the run took. `lrCpuMs` is the pure computation time (sum of all solver calls, measured with the nanosecond
+clock `SysTimeGetNs`), `tElapsed` the wall-clock time.
 
 ## Lessons learned (so far)
 
